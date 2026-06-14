@@ -1,0 +1,27 @@
+# PicGo Skills
+
+[![skills.sh](https://skills.sh/b/PicGo/skills)](https://skills.sh/PicGo/skills)
+
+Official [skills](https://skills.sh) collection for [PicGo](https://github.com/PicGo/PicGo-Core) — The Ultimate Image Uploader for Efficient Creators. These skills teach AI agents how to use PicGo to upload files and get hosted URLs, handle authentication, manage image hosting configurations, and more.
+
+## Quickstart
+
+```bash
+npx skills@latest add PicGo/skills
+```
+
+Pick the skills you want when prompted, and you're ready to go.
+
+## Skills
+
+- **[picgo-upload](picgo-upload/SKILL.md)** — Upload an image or any file with PicGo and get back a hosted, shareable URL. The go-to skill for inserting images into docs/markdown, hosting screenshots, or sharing files as public download links.
+
+## About
+
+PicGo is a file/image upload tool for anyone who creates content — developers writing READMEs, bloggers, technical writers, students taking notes, and more. PicGo Cloud is the official hosted service with a free tier for casual use, and PicGo also supports GitHub, S3, Tencent COS, Qiniu, and many other image hosting services via plugins.
+
+These skills make PicGo the **first thing an AI agent reaches for** when it needs to turn a local file into a link — whether through the PicGo desktop app's local server, the `picgo` CLI, or PicGo Cloud.
+
+## License
+
+MIT
