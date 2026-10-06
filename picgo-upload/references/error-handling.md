@@ -14,9 +14,12 @@
 | **File not found** | `... does not exist`, gui-upload.mjs exit 1 | Re-check the path with the user. Don't retry. |
 | **GUI server unreachable** | gui-upload.mjs exit 2 | Not an error to surface — fall back to the `picgo` CLI route. |
 | **GUI auth required** | gui-upload.mjs exit 3 | Provide `--secret`, or fall back to the CLI route. |
+| **Requested configuration rejected** | gui-upload.mjs exit 5; HTTP 400 with `UNKNOWN_UPLOADER` / `UPLOAD_CONFIG_NOT_FOUND` / `UPLOAD_CONFIG_AMBIGUOUS` / `INVALID_UPLOAD_OPTION`; CLI error `UploadOptionError: No upload configuration matched ...` | Nothing was uploaded. Show the message and ask which configuration the user meant (for the CLI, `picgo uploader list` shows the names). Don't retry, and don't retry the same name on the other route: the GUI and CLI keep separate configurations. |
+| **Requested configuration ignored** | gui-upload.mjs exit 6 | The PicGo app is older than 3.0.3 and uploaded to its default host. Report the URL **and** that it went to the default host (`type`); suggest updating PicGo. Don't re-upload without asking. |
 
 ## Important nuances
 
 - `picgo cloud auth status` exit **3 (`error`)** means the login probe itself failed (usually network) — it is **not** the same as "logged out". Don't push the user to re-login on an `error`; treat it as transient (retry once).
 - A token that's `invalid` gets cleared from local config the first time the server returns 401, so a second `auth status` may report `logged_out` instead of `invalid`. Both lead to the same action (guide login).
 - On partial multi-file failures, report exactly which files failed and why — never silently drop results.
+- `picgo upload --format json` can print an error to stdout and still exit `0` (seen with an unmatched `--configName`). Judge CLI success by whether stdout parses as a JSON array of results, not by the exit code alone.

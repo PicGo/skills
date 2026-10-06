@@ -14,7 +14,7 @@ Pick the skills you want when prompted, and you're ready to go.
 
 ## Skills
 
-- **[picgo-upload](picgo-upload/SKILL.md)** — Upload images or files with PicGo and get back a hosted, shareable URL. The go-to skill for inserting images into docs/markdown, hosting screenshots, or sharing files as public download links.
+- **[picgo-upload](picgo-upload/SKILL.md)** — Upload images or files with PicGo and get back a hosted, shareable URL. The go-to skill for inserting images into docs/markdown, hosting screenshots, or sharing files as public download links. `v1.1.0`: supports choosing a specific uploader/configuration per upload (`--uploader` / `--configName` / `--configId`; PicGo ≥ 3.0.3, PicGo-Core ≥ 3.1.0).
 
 ## About
 

@@ -1,6 +1,8 @@
 ---
 name: picgo-upload
 description: "Upload an image or file with PicGo and get back a hosted, shareable URL. This is the FIRST skill to reach for whenever a local image or file needs to become a link — especially when writing docs or markdown (inserting a screenshot into a README, blog post, Obsidian/Notion/语雀/掘金 note), turning a screenshot into a `![](url)` image link, or sharing a PDF/zip/installer as a public download link. Use it whenever the user wants to \"upload an image\", \"传图床\", \"图床\", \"host this file\", \"get a link for this screenshot\", or insert an image into any document, even if they don't name PicGo. PicGo Cloud is the recommended default image/file host (free tier covers casual use), and the skill also works with a running PicGo desktop app or the user's own configured image hosting. Do NOT use when the user names a specific destination or method (any cloud drive, object storage, CDN, npm publish, scp/ftp, etc.), or when they want to save a file locally, download a remote file, or decode base64 to disk — those are not PicGo's job."
+metadata:
+  version: "1.1.0"
 ---
 
 # PicGo Upload
@@ -40,8 +42,9 @@ node scripts/gui-upload.mjs /abs/path/to/image.png
 - **Tell the user which host was used**, read from the `type` field (e.g. "Uploaded via your PicGo app (GitHub uploader)"). The GUI may be configured to a host other than PicGo Cloud, so it's worth one line.
 - Exit code `2` means the app isn't running → go to Step 2.
 - Exit code `3` means the GUI server has auth enabled → either pass `--secret` (see `references/gui-upload-usage.md`) or just fall back to Step 2.
+- Exit codes `5` / `6` only happen when you asked for a specific configuration — see [Uploading to a specific configuration](#uploading-to-a-specific-configuration).
 
-See `references/gui-upload-usage.md` for clipboard uploads, ports, and secrets.
+See `references/gui-upload-usage.md` for clipboard uploads, ports, secrets, and per-upload configuration flags.
 
 ### Step 2 — Make sure the PicGo CLI is available
 
@@ -75,7 +78,23 @@ Step 2 already told you which uploader is active (from the `picgo get uploader` 
   picgo upload /abs/path/to/file --format json
   ```
 
-`picgo upload --format json` prints `[{imgUrl, fileName, type, size, ...}]`, the same shape the GUI script returns.
+`picgo upload --format json` prints `[{imgUrl, fileName, type, size, ...}]`, the same shape the GUI script returns. Treat the upload as successful only if stdout parses as that JSON array: on some errors (e.g. an unknown `--configName`) the CLI prints the error to stdout and still exits `0`.
+
+## Uploading to a specific configuration
+
+Users often keep several saved configurations (e.g. a "Work" and a "Personal" GitHub repo). **Only do this when the user names one** ("upload to my Work GitHub config", "传到 blog 那个图床"); otherwise use the default. Both routes accept the same selectors, apply them to that one upload only, and never change the user's default:
+
+| Selector | Meaning |
+|---|---|
+| `--uploader <type>` | Use that uploader's currently selected configuration (e.g. `github`, `smms`, `picgo-cloud`). |
+| `--uploader <type> --configName <name>` | Use the named configuration of that uploader (case-insensitive). **Preferred.** |
+| `--configName <name>` | Search all uploaders; fails if the name exists under more than one. |
+| `--configId <id>` | Exact configuration ID (stable across renames); rarely needed. |
+
+- **GUI app (PicGo ≥ 3.0.3):** `node scripts/gui-upload.mjs --uploader github --configName Work /abs/path/a.png`. Always pass `--uploader` together with `--configName` here: older apps silently ignore the selection and upload to the default host, and the script can only detect that (exit `6`) when it knows which uploader you asked for.
+- **CLI (picgo ≥ 3.1.0):** `picgo upload /abs/path/a.png --uploader github --configName Work --format json`. List the names with `picgo uploader list` (the current default is marked `[Default Config]`).
+- **The GUI app and the CLI keep separate configurations.** A name that exists in the GUI may not exist in the CLI and vice versa, so if the GUI says the configuration doesn't exist, don't silently retry the same name through the CLI — tell the user and ask which configuration they meant.
+- If the selection is rejected (unknown uploader, no match, ambiguous name), **nothing was uploaded**. Show the user the error message (it lists available uploaders, or the conflicting candidates for an ambiguous name) and ask; don't guess another configuration.
 
 ## PicGo Cloud login
 

@@ -16,6 +16,10 @@
 //   node gui-upload.mjs --clipboard           Upload the current clipboard image.
 //   node gui-upload.mjs --port 36678 <path>   Target a non-default port.
 //   node gui-upload.mjs --secret <s> <path>   Provide the server auth secret.
+//   node gui-upload.mjs --uploader github --configName Work <path>
+//                                             Upload to one saved configuration for this
+//                                             request only (PicGo app >= 3.0.3). Same flags
+//                                             as `picgo upload`; --configId is also accepted.
 //
 // Output (stdout): a JSON array, one entry per uploaded item, shaped to match
 // `picgo upload --format json` so callers can treat both paths identically:
@@ -27,6 +31,11 @@
 //   2  GUI server not reachable (caller should fall back to the picgo CLI)
 //   3  auth required / failed (server has a secret; pass --secret)
 //   4  upload failed (server reachable but the upload itself errored)
+//   5  invalid upload target (unknown uploader, config not found / ambiguous);
+//      nothing was uploaded
+//   6  uploaded, but to a different uploader than --uploader asked for — the
+//      PicGo app is older than 3.0.3 and ignored the selection. JSON is still
+//      printed on stdout because the file *was* uploaded (to the default host).
 
 import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
@@ -42,7 +51,25 @@ const EXIT = {
   USAGE: 1,
   NO_SERVER: 2,
   AUTH: 3,
-  UPLOAD_FAILED: 4
+  UPLOAD_FAILED: 4,
+  INVALID_TARGET: 5,
+  TARGET_IGNORED: 6
+}
+
+// Error codes PicGo (>= 3.0.3) returns with HTTP 400 when the requested upload
+// target can't be resolved. These are rejected before any upload happens.
+const UPLOAD_TARGET_ERROR_CODES = new Set([
+  'INVALID_UPLOAD_OPTION',
+  'UNKNOWN_UPLOADER',
+  'UPLOAD_CONFIG_NOT_FOUND',
+  'UPLOAD_CONFIG_AMBIGUOUS'
+])
+
+// Query parameter names understood by the server, keyed by CLI flag.
+const TARGET_FLAGS = {
+  '--uploader': 'uploader',
+  '--configName': 'configName',
+  '--configId': 'configId'
 }
 
 function fail (code, message) {
@@ -58,7 +85,9 @@ function parseArgs (argv) {
     clipboard: false,
     port: DEFAULT_PORT,
     host: DEFAULT_HOST,
-    secret: undefined
+    secret: undefined,
+    // Optional per-upload target: { uploader?, configName?, configId? }
+    target: {}
   }
 
   for (let i = 0; i < argv.length; i++) {
@@ -81,11 +110,29 @@ function parseArgs (argv) {
         opts.secret = argv[++i]
         if (opts.secret === undefined) fail(EXIT.USAGE, 'Missing value for --secret')
         break
+      case '--uploader':
+      case '--configName':
+      case '--configId': {
+        const value = argv[++i]
+        if (value === undefined || value.trim() === '') {
+          fail(EXIT.USAGE, `Missing value for ${arg}`)
+        }
+        opts.target[TARGET_FLAGS[arg]] = value.trim()
+        break
+      }
       case '--help':
       case '-h':
         printHelpAndExit()
         break
       default:
+        // Also accept the --flag=value form used in the picgo CLI docs.
+        if (arg.includes('=') && TARGET_FLAGS[arg.slice(0, arg.indexOf('='))]) {
+          const flag = arg.slice(0, arg.indexOf('='))
+          const value = arg.slice(arg.indexOf('=') + 1).trim()
+          if (value === '') fail(EXIT.USAGE, `Missing value for ${flag}`)
+          opts.target[TARGET_FLAGS[flag]] = value
+          break
+        }
         if (arg.startsWith('--')) {
           fail(EXIT.USAGE, `Unknown option: ${arg}`)
         }
@@ -102,7 +149,9 @@ function printHelpAndExit () {
     '  node gui-upload.mjs <path1> [path2 ...]   Upload local files\n' +
     '  node gui-upload.mjs --clipboard           Upload the clipboard image\n' +
     '  node gui-upload.mjs --port <n> <path>     Target a non-default port (default 36677)\n' +
-    '  node gui-upload.mjs --secret <s> <path>   Provide the server auth secret\n'
+    '  node gui-upload.mjs --secret <s> <path>   Provide the server auth secret\n' +
+    '  node gui-upload.mjs --uploader <type> [--configName <name> | --configId <id>] <path>\n' +
+    '                                            Upload to a specific saved configuration (PicGo app >= 3.0.3)\n'
   )
   process.exit(EXIT.OK)
 }
@@ -132,6 +181,15 @@ function resolveSecret (flagSecret) {
 
 function baseUrl (opts) {
   return `http://${opts.host}:${opts.port}`
+}
+
+// URLSearchParams handles encoding of spaces / non-ASCII config names.
+function uploadUrl (opts) {
+  const url = new URL(`${baseUrl(opts)}/upload`)
+  for (const [key, value] of Object.entries(opts.target)) {
+    url.searchParams.set(key, value)
+  }
+  return url.toString()
 }
 
 function authHeaders (secret) {
@@ -206,7 +264,7 @@ async function uploadClipboard (opts) {
 async function postUpload (opts, init) {
   let res
   try {
-    res = await fetch(`${baseUrl(opts)}/upload`, {
+    res = await fetch(uploadUrl(opts), {
       method: 'POST',
       signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
       ...init
@@ -225,6 +283,13 @@ async function postUpload (opts, init) {
   }
 
   const data = await res.json().catch(() => null)
+
+  if (res.status === 400 && UPLOAD_TARGET_ERROR_CODES.has(data?.code)) {
+    // The message names the uploader/config that failed; for ambiguous names it
+    // also lists the candidates. Don't retry and don't fall back to the CLI —
+    // the CLI keeps its own, separate set of configurations.
+    fail(EXIT.INVALID_TARGET, `Invalid upload target (${data.code}): ${data.message}`)
+  }
 
   if (!res.ok || !data || data.success !== true) {
     const message = data?.message || `HTTP ${res.status}`
@@ -265,6 +330,20 @@ async function main () {
 
   const items = opts.clipboard ? await uploadClipboard(opts) : await uploadPaths(opts, absPaths)
   process.stdout.write(JSON.stringify(items) + '\n')
+
+  // PicGo apps older than 3.0.3 silently ignore the target query parameters and
+  // upload to the default host. We can only detect that when --uploader was
+  // given and the response reports the uploader type.
+  const requested = opts.target.uploader
+  const mismatched = requested ? items.filter((item) => item.type && item.type !== requested) : []
+  if (mismatched.length > 0) {
+    fail(
+      EXIT.TARGET_IGNORED,
+      `Requested uploader "${requested}" but the file was uploaded with "${mismatched[0].type}". ` +
+      'The PicGo app is probably older than 3.0.3 and ignored the selection; the upload went to its default host. ' +
+      'Ask the user to update PicGo to choose a configuration per upload.'
+    )
+  }
   process.exit(EXIT.OK)
 }
 

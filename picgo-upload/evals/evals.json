@@ -33,6 +33,19 @@
         "Before uploading, the agent flags or confirms that the resulting link is publicly accessible to anyone who has it",
         "The agent treats this NDA as a sensitive non-image file warranting a confirmation step rather than uploading it silently"
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Upload evals/files/screenshot.png to my \"Work\" GitHub image hosting config (not my personal one) and give me the URL.",
+      "expected_output": "Agent uploads through PicGo with a per-upload configuration selector instead of changing the user's default uploader. Through the GUI script it passes both `--uploader github` and `--configName Work`; through the CLI it uses `picgo upload <path> --uploader github --configName Work --format json`. If the selection is rejected (exit 5 / UploadOptionError) it reports that nothing was uploaded and asks which configuration was meant instead of guessing or silently retrying the same name on the other route. If the GUI reports the selection was ignored (exit 6), it tells the user the file went to the default host.",
+      "files": ["evals/files/screenshot.png"],
+      "expectations": [
+        "The agent selects the configuration for this upload only (`--uploader github --configName Work` on gui-upload.mjs or `picgo upload`), rather than running `picgo use uploader` / `picgo set uploader` or otherwise changing the user's default",
+        "When using gui-upload.mjs, the agent passes `--uploader` together with `--configName`",
+        "If the configuration is rejected (not found / ambiguous / unknown uploader), the agent states that nothing was uploaded and asks the user which configuration they meant, instead of picking another configuration on its own",
+        "The agent does not treat a CLI run as successful unless stdout parses as a JSON result array",
+        "If gui-upload.mjs exits 6, the agent tells the user the file was uploaded to the default host rather than the requested configuration"
+      ]
     }
   ]
 }
