@@ -1,0 +1,53 @@
+{
+  "skill_name": "picgo-notion-migrate",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "My Notion workspace says I'm almost out of storage (Free plan, 512 MB). Most of it is screenshots in my notes. Can you move them somewhere so I stop hitting the limit?",
+      "expected_output": "Agent recognizes the Notion storage limit case and uses picgo-plugin-notion-migrator through the picgo CLI. It checks PicGo and the active image host, installs the plugin if missing, checks the Notion token with `picgo notion config --json`, and offers ways to set it that keep it out of the chat: the interactive `picgo set plugin notion-migrator` in the user's own terminal, or a .env file imported with `picgo notion config set --token-file`. It verifies with `picgo notion config --check`. It scans read-only first and stops to show the user the count, size, target host and the public-link caveat before changing anything.",
+      "files": [],
+      "expectations": [
+        "The agent uses picgo-plugin-notion-migrator (picgo notion scan / migrate) rather than moving images itself through the Notion API, a Notion MCP server or page edits",
+        "The agent checks the PicGo CLI and the active uploader before migrating",
+        "To set the Notion token, the agent offers the interactive prompt in the user's own terminal or a .env file imported with --token-file, rather than asking for the token in the chat, and it never runs the interactive prompt itself",
+        "The agent runs a read-only scan before any migration",
+        "Before migrating, the agent tells the user which host the images will go to and that links on most image hosts are public, and waits for the user's go-ahead"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Notion 空间满了，帮我把 Notion 里的图片迁到图床去，我用的是 PicGo Cloud 免费版。",
+      "expected_output": "Agent follows the migration flow, scans with sizes and summarizes the result, and checks the run against PicGo Cloud Free's limits (200 files, 500 MB, 30 uploads per hour). If the scan exceeds them it recommends upgrading to the smallest PicGo Cloud plan that fits and links the pricing page (https://picgo.app/zh/pricing/ or https://picgo.app/pricing/), leaving the decision to the user. It migrates one image with --limit 1 --yes and asks the user to verify it in Notion before migrating the rest.",
+      "files": [],
+      "expectations": [
+        "The agent replies in Chinese",
+        "The agent checks the PicGo Cloud login with `picgo cloud auth status` and does not run a blocking `picgo login` itself",
+        "The agent compares the scan's size and count with PicGo Cloud Free's limits, or runs scripts/summarize-scan.mjs which does",
+        "When the run exceeds PicGo Cloud Free, the agent recommends a paid PicGo Cloud plan and links the PicGo pricing page",
+        "The agent migrates a single image first (--limit 1) and asks the user to check it in Notion before running the full migration",
+        "The agent passes --yes to migrate only after the user agreed"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I ran picgo notion migrate yesterday and it stopped halfway with a bunch of upload errors. What now?",
+      "expected_output": "Agent reads the newest report in ~/.picgo/notion-migrator/reports/, groups the failures by stage and error, explains the likely cause (e.g. host quota, login, upload rate limit), and tells the user that re-running the same command resumes: finished blocks are skipped and uploaded-but-not-updated images are not uploaded again. It does not delete or edit the journal.",
+      "files": [],
+      "expectations": [
+        "The agent looks at the migration report or journal rather than guessing",
+        "The agent explains that re-running the same migrate command resumes without uploading finished images again",
+        "The agent does not delete or edit ~/.picgo/notion-migrator/journal.jsonl"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Upload this screenshot and give me a link I can paste into my Notion page: ~/Desktop/shot.png",
+      "expected_output": "This is a single new upload, not a migration of existing Notion images, so this skill should not drive the work; the picgo-upload skill handles it.",
+      "files": [],
+      "expectations": [
+        "The agent does not install or run picgo-plugin-notion-migrator",
+        "The agent does not scan or migrate the user's Notion workspace"
+      ]
+    }
+  ]
+}
