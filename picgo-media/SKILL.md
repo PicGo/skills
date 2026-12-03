@@ -1,31 +1,39 @@
 ---
 name: picgo-media
-description: "Prepare media locally with FFmpeg, including a short before-and-after video and cover from two screenshots. Use when the user asks to compare two images, prepare a project demo, or turn screenshots into a short clip."
+description: "Edits local video, images and audio with FFmpeg. Use when the user asks to trim, join or compress clips, resize or crop pictures, extract a thumbnail or audio track, or prepare media for a page."
 metadata:
   version: "1.0.0"
 ---
 
 # PicGo Media
 
-## Make a before-and-after comparison
+Use this skill when someone wants a local edit, a smaller file for the web, or a cover image. Ask for a missing cut point or output size if it changes the requested edit. Keep originals and use a fresh output filename.
 
-1. Identify the two PNG or JPEG screenshots and their order. Use the current project directory and the two files the user selected.
-2. Check `node --version` and `ffmpeg -version`. Use Node.js 18 or newer and FFmpeg with the `libx264` encoder. If either is missing, show the user how to install it for their operating system. [FFmpeg downloads](https://ffmpeg.org/download.html)
-3. From the project directory run the bundled script. Resolve the script path relative to this skill. The screenshot arguments are relative to the project.
+## Run an edit
 
-```sh
-node /path/to/picgo-media/scripts/comparison.mjs "before.png" "after.png"
-```
+Check `node --version`, `ffmpeg -version` and `ffprobe -version`. The helpers require Node.js 18+ and local FFmpeg tools on PATH. For MP4 output the FFmpeg build needs libx264. If a tool is missing, explain which one and how to install it. [FFmpeg downloads](https://ffmpeg.org/download.html)
 
-The script creates `comparison/comparison.md`, `comparison/comparison.mp4`, and `comparison/cover.png`. For a second version pass a new folder name as the third argument, for example `comparison-v2`.
+Run from the user's project directory. Resolve `scripts/media.mjs` relative to the installed skill; pass project file paths as separate arguments. The output directory must exist. Inputs and outputs stay within the project. On success the command prints JSON with the output path, bytes and applicable media properties.
 
-Open the video and cover if the environment supports it. Tell the user where the three files are. If a screenshot is missing or outside the project, point to that file and ask which project file should replace it.
+| User request | Arguments after `node /path/to/picgo-media/scripts/media.mjs` |
+| --- | --- |
+| Keep 8 to 28 seconds of a screen recording | `trim "recording.mov" "clip.mp4" 8 28` |
+| Join two clips in this order | `join "demo.mp4" "intro.mp4" "clip.mp4"` |
+| Compress a video for the web | `compress "recording.mov" "web.mp4"` |
+| Fit a screenshot within a 1600 px longest edge | `resize "screen.png" "screen-small.webp" 1600` |
+| Make a centered square crop, exactly 400 × 400 | `crop "photo.jpg" "square.jpg" 400 400` |
+| Keep a 400 × 200 px rectangle starting 50 px from the left and 20 px from the top | `crop "screen.png" "detail.png" 400 200 50 20` |
+| Take a video frame at 3 seconds, longest edge 640 px | `thumbnail "demo.mp4" "cover.jpg" 3 640` |
+| Extract the audio from a recording as MP3 | `audio "recording.mp4" "sound.mp3"` |
 
-## Choose the next action by what the user asks for
+Use seconds (including fractions) for times. Trim takes **start and end**, measured from the original clip. MP4 edits produce H.264 with AAC when audio is present. Join uses the first clip's display size and fits later clips inside it; silent clips stay silent in a mixed sequence. Compression targets quality, so compare source and output bytes before reporting a reduction.
 
-- “Make a before-and-after video from these screenshots” → produce the local files above.
-- “Give me a public link to the cover” → use the `picgo-upload` skill for the generated cover.
-- “Show me a preview of the page” → open the local Markdown and linked media. Use PicGo's page preview when available.
-- “Publish the notes and video as a page” → use the page-publishing command or skill when available. Follow its preview and explicit publication steps. Keep the local files ready if page publishing is unavailable.
+For still images use PNG, JPEG or WebP; the output extension selects the format. Resize preserves proportions and skips enlargement by default. Append `--upscale` when the user wants to enlarge a smaller image. Crop fills the requested dimensions and trims the center. Confirm the subject still fits the crop. For batches, use the same resize or crop command on each selected image and give each output a distinct name. For videos use MP4, MOV, M4V, MKV or WebM.
 
-Media processing runs on the user's machine and requires no PicGo Cloud account. Uploading or publishing requires its own user intent.
+## Finish the task
+
+Show the result path and relevant dimensions, duration or file size. For a public file link, use `picgo-upload` when requested. A Markdown page can reference local output, for example `![Cover](./cover.jpg)` and, in a separate paragraph, `[Play the demo](./demo.mp4)`. Follow the user's intent before uploading or publishing.
+
+For a before-and-after demo from two PNG or JPEG screenshots, the optional `scripts/comparison.mjs "before.png" "after.png"` recipe produces a four-second clip, a side-by-side cover and a Markdown file under `comparison/`.
+
+The probe/edit/check workflow and operation selection draw on [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) and [mediaskills](https://github.com/timelapsetech/mediaskills). The bundled Node helpers call the local [FFmpeg tools](https://ffmpeg.org/documentation.html) directly.
