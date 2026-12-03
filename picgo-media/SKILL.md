@@ -1,6 +1,6 @@
 ---
 name: picgo-media
-description: "Prepare media locally with FFmpeg, including a short before-and-after video and cover from two screenshots. Use when the user asks to compare two images, prepare a project demo, or turn screenshots into a short clip (对比图、前后对比视频、截图演示、生成封面)."
+description: "Prepare media locally with FFmpeg, including a short before-and-after video and cover from two screenshots. Use when the user asks to compare two images, prepare a project demo, or turn screenshots into a short clip."
 metadata:
   version: "1.0.0"
 ---
@@ -23,9 +23,9 @@ Open the video and cover if the environment supports it. Tell the user where the
 
 ## Choose the next action by what the user asks for
 
-- “用这两张截图做个前后对比视频” → produce the local files above.
-- “把生成的封面变成公开的图片链接” → use the `picgo-upload` skill for the generated cover.
-- “先给我看整页” → use the `picgo-publish` Skill's local preview. Open the local Markdown and media directly if the Page command is unavailable.
-- “把说明和视频发布成网页” → hand `comparison/comparison.md` to `picgo-publish`. Follow its draft, preview and confirmation steps.
+- “Make a before-and-after video from these screenshots” → produce the local files above.
+- “Give me a public link to the cover” → use the `picgo-upload` skill for the generated cover.
+- “Show me a preview of the page” → use the `picgo-publish` Skill's local preview. Open the local Markdown and media directly if the Page command is unavailable.
+- “Publish the notes and video as a page” → hand `comparison/comparison.md` to `picgo-publish`. Follow its draft, preview and confirmation steps.
 
 Media processing runs on the user's machine and requires no PicGo Cloud account. Uploading or publishing requires its own user intent.

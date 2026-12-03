@@ -1,6 +1,6 @@
 ---
 name: picgo-publish
-description: "Preview a local Markdown page, save it as a private PicGo Cloud draft, or explicitly publish or withdraw the page with its images, video and audio. Use for turning a project demo, release note or media-rich Markdown document into a shareable Page (预览页面、保存草稿、发布图文或视频网页)."
+description: "Preview a local Markdown page, save it as a private PicGo Cloud draft, or explicitly publish or withdraw the page with its images, video and audio. Use for turning a project demo, release note or media-rich Markdown document into a shareable Page."
 metadata:
   version: "1.0.0"
 ---
@@ -17,21 +17,21 @@ Check `picgo cloud page --help`. If the command is unavailable, tell the user th
 
 ## Act on the user's request
 
-**“先给我看一下页面” / “Preview it first”**
+**“Preview it first”**
 
 Run `picgo cloud page preview "./update.md"`. Show the local preview path and any missing files. This action works offline and needs no account.
 
-**“先存个草稿” / “Save a private draft”**
+**“Save a private draft”**
 
 Verify the active Cloud account before saving. If the user is signed out, direct them to `picgo cloud login`. Run `picgo cloud page save "./update.md"` with optional `--title` and `--cover` for an in-directory cover image. Save uploads only referenced files privately. The resulting page is associated with this source file and Cloud account. Report the Page ID and that the draft is available under **My pages**.
 
-**“发布这个页面” / “Publish this page”**
+**“Publish this page”**
 
 1. Save the exact version the user wants to publish. For an already saved draft, check its current state with `picgo cloud page status "./update.md"`.
 2. Run `picgo cloud page preflight "./update.md"`. If `privateAssets` contains any files, show their names and any affected online pages. Explain that the file links will also work outside the new page, and ask the user to confirm that list before proceeding.
 3. After the user has authorized publication and the listed visibility changes, run `picgo cloud page publish "./update.md" --confirm`. Present the returned `publicUrl`. For a later update, use the same file and account and repeat the review. The link stays the same.
 
-**“撤回页面” / “Take the page offline”**
+**“Take the page offline”**
 
 Confirm which page the user asked to withdraw using `status`. Run `picgo cloud page withdraw "./update.md" --confirm` once authorized. The page stops accepting visitors. Files keep the visibility assigned to them in the album.
 
