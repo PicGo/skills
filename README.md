@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/PicGo/skills)](https://skills.sh/PicGo/skills)
 
-Official [skills](https://skills.sh) collection for [PicGo](https://github.com/PicGo/PicGo-Core) — The Ultimate Image Uploader for Efficient Creators. These skills teach AI agents how to use PicGo to upload files and get hosted URLs, handle authentication, manage image hosting configurations, and more.
+Official [skills](https://skills.sh) for [PicGo](https://github.com/PicGo/PicGo-Core). Ask your agent to edit media locally, get a hosted file link, or turn Markdown and media into a PicGo Cloud page. Each skill can be installed separately.
 
 ## Quickstart
 
@@ -16,6 +16,7 @@ Pick the skills you want when prompted, and you're ready to go.
 
 - **[picgo-upload](picgo-upload/SKILL.md)** — Upload images or files with PicGo and get back a hosted, shareable URL. The go-to skill for inserting images into docs/markdown, hosting screenshots, or sharing files as public download links. `v1.1.0`: supports choosing a specific uploader/configuration per upload (`--uploader` / `--configName` / `--configId`; PicGo ≥ 3.0.3, PicGo-Core ≥ 3.1.0).
 - **[picgo-media](picgo-media/SKILL.md)** — Trim, join and compress videos, resize or crop images, make thumbnails, and extract audio. Runs locally with FFmpeg and requires no account. Install just this skill with `npx skills@latest add PicGo/skills --skill picgo-media`.
+- **[picgo-page](picgo-page/SKILL.md)** — Preview Markdown with images, video and audio, save a private draft, publish or update the page at the same URL, and take it offline. Uses the `picgo cloud page` CLI. Install just this skill with `npx skills@latest add PicGo/skills --skill picgo-page`.
 - **[picgo-notion-migrate](picgo-notion-migrate/SKILL.md)** — Free up Notion storage (the Free plan's 512 MB limit) by moving images already uploaded to Notion to your image host with [picgo-plugin-notion-migrator](https://github.com/PicGo/picgo-plugin-notion-migrator). Blocks are updated in place, so captions, comments and block links survive. `v1.0.0`.
 
 ## About

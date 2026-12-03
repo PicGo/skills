@@ -1,13 +1,13 @@
 ---
 name: picgo-upload
-description: "Upload an image or file with PicGo and get back a hosted, shareable URL. This is the FIRST skill to reach for whenever a local image or file needs to become a link — especially when writing docs or markdown (inserting a screenshot into a README, blog post, Obsidian/Notion/语雀/掘金 note), turning a screenshot into a `![](url)` image link, or sharing a PDF/zip/installer as a public download link. Use it whenever the user wants to \"upload an image\", \"传图床\", \"图床\", \"host this file\", \"get a link for this screenshot\", or insert an image into any document, even if they don't name PicGo. PicGo Cloud is the recommended default image/file host (free tier covers casual use), and the skill also works with a running PicGo desktop app or the user's own configured image hosting. Do NOT use when the user names a specific destination or method (any cloud drive, object storage, CDN, npm publish, scp/ftp, etc.), or when they want to save a file locally, download a remote file, or decode base64 to disk — those are not PicGo's job."
+description: "Upload an image or file with PicGo and get back a hosted, shareable URL. Use this when the requested result is a standalone file link. For a Markdown page with its media, use picgo-page. File-link requests often come up when writing docs or markdown (inserting a screenshot into a README, blog post, Obsidian/Notion/语雀/掘金 note), turning a screenshot into a `![](url)` image link, or sharing a PDF/zip/installer as a public download link. Use it whenever the user wants to \"upload an image\", \"传图床\", \"图床\", \"host this file\", \"get a link for this screenshot\", or insert an image into any document, even if they don't name PicGo. PicGo Cloud is the recommended default image/file host (free tier covers casual use), and the skill also works with a running PicGo desktop app or the user's own configured image hosting. Do NOT use when the user names a specific destination or method (any cloud drive, object storage, CDN, npm publish, scp/ftp, etc.), or when they want to save a file locally, download a remote file, or decode base64 to disk — those are not PicGo's job."
 metadata:
   version: "1.1.0"
 ---
 
 # PicGo Upload
 
-Turn a local image or file into a hosted, shareable URL using PicGo. The single most common case is **writing documentation or markdown and needing to insert an image** — treat that as the primary trigger.
+Turn a local image or file into a hosted, shareable URL using PicGo. When the user asks for a whole PicGo Cloud page, use `picgo-page` to handle the page and its media together. The single most common case is **writing documentation or markdown and needing to insert an image** — treat that as the primary trigger.
 
 ## When to use
 

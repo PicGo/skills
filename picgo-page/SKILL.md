@@ -1,13 +1,13 @@
 ---
-name: picgo-publish
-description: "Preview a local Markdown page, save it as a private PicGo Cloud draft, or explicitly publish or withdraw the page with its images, video and audio. Use for turning a project demo, release note or media-rich Markdown document into a shareable Page."
+name: picgo-page
+description: "Preview Markdown and its media locally, save a private PicGo Cloud page, publish or update it at the same URL, or take it offline. Use when the user asks to share a whole project demo, release note or illustrated guide as a web page."
 metadata:
   version: "1.0.0"
 ---
 
-# PicGo Publish
+# PicGo Page
 
-Use this Skill for a Markdown page and its media. Use `picgo-media` to create local media and `picgo-upload` when the user explicitly wants a standalone file URL.
+Use this skill for a Markdown page and its media. It works with existing local files. If the user also wants to edit a clip or make a cover, use `picgo-media` for that step. Use `picgo-upload` when the requested result is a standalone file URL.
 
 ## Find the local source
 
@@ -43,6 +43,16 @@ Confirm which page the user asked to withdraw using `status`. Run `picgo cloud p
 - If the active account changes, check `status` and tell the user which account is active before saving or publishing anything.
 - If a private upload or Page operation fails, preserve the Markdown and files for a retry. Cloud Page drafts always use PicGo Cloud; keep the user's existing upload configuration intact.
 
-## Share a reproducible example
+## Example: share a screen recording with a cover
 
-When the user starts with two screenshots, run the local comparison recipe from `picgo-media`. It creates `comparison/comparison.md` with a cover and a short video. Choose the next command from the requested action above and use the generated Markdown as the source.
+For “trim my screen recording, pick a cover and show me the page,” use `picgo-media` to produce `tour.mp4` and `cover.jpg`. Write `tour.md` beside them:
+
+```markdown
+# Product tour
+
+![A still from the screen recording](./cover.jpg)
+
+[Watch the walkthrough](./tour.mp4)
+```
+
+Run `picgo cloud page preview "./tour.md" --cover "./cover.jpg"` and give the user the local preview. If they later ask for a private draft, use `save` with the same file and cover. When they ask to publish, follow the preflight and confirmation steps above.
