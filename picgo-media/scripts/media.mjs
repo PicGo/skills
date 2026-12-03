@@ -22,7 +22,7 @@ function run(tool, args) {
   try {
     return execFileSync(tool, args, { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
   } catch (error) {
-    if (error.code === "ENOENT") throw new Error(`Install ${tool} and make it available on PATH.`);
+    if (error.code === "ENOENT") throw new Error(`Cannot find ${tool}. The FFmpeg package provides both ffmpeg and ffprobe. Check that both run in this terminal, then retry the edit.`);
     throw new Error(error.stderr?.trim() || error.message);
   }
 }
