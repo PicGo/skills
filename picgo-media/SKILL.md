@@ -9,9 +9,20 @@ metadata:
 
 Use this skill when someone wants a local edit, a smaller file for the web, or a cover image. Ask for a missing cut point or output size if it changes the requested edit. Keep originals and use a fresh output filename.
 
-## Run an edit
+## First edit on a new computer
 
-Check `node --version`, `ffmpeg -version` and `ffprobe -version`. The helpers require Node.js 18+ and local FFmpeg tools on PATH. For MP4 output the FFmpeg build needs libx264. If a tool is missing, explain which one and how to install it. [FFmpeg downloads](https://ffmpeg.org/download.html)
+Keep the user's filename and requested edit throughout setup. Run `node --version`, `ffmpeg -version` and `ffprobe -version` in the shell that will run the edit. The helper needs Node.js 18+ and both FFmpeg tools. For MP4 output check that `ffmpeg -hide_banner -encoders` lists `libx264`. When ready, go straight to the requested edit.
+
+If something is missing, explain it in one sentence and give just the step for their machine. Get permission before installing software. If an installer needs a click or administrator password, let the user complete that step.
+
+- **Node.js** — Use the current LTS download for their OS. npm and npx are included with the Windows and macOS installers. [Node.js downloads](https://nodejs.org/en/download)
+- **FFmpeg on Windows** — Run `winget install --id Gyan.FFmpeg.Essentials --exact --source winget`. If WinGet is unavailable, unpack the release essentials ZIP and add its `bin` directory to the current shell's PATH. It includes both ffmpeg and ffprobe. [Windows build](https://www.gyan.dev/ffmpeg/builds/)
+- **FFmpeg on macOS** — Run `brew install ffmpeg`. If Homebrew is missing, explain that it is an additional install, use the official setup for their Mac if they agree, then continue with the same command. [Homebrew setup](https://docs.brew.sh/Installation) · [FFmpeg formula](https://formulae.brew.sh/formula/ffmpeg)
+- **FFmpeg on Linux** — On Debian or Ubuntu, use `sudo apt install ffmpeg`. For other distributions, choose the matching package. [FFmpeg packages](https://ffmpeg.org/download.html)
+
+After setup, check the tools again. If the agent still sees the old environment, open a new shell or restart the agent and resume the original request. For “keep seconds 8 through 28 of recording.mov,” run the trim recipe below, then give the user the output path and measured duration. A local edit needs no PicGo account.
+
+## Run an edit
 
 Run from the user's project directory. Resolve `scripts/media.mjs` relative to the installed skill; pass project file paths as separate arguments. The output directory must exist. Inputs and outputs stay within the project. On success the command prints JSON with the output path, bytes and applicable media properties.
 

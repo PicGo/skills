@@ -6,11 +6,15 @@ Official [skills](https://skills.sh) for [PicGo](https://github.com/PicGo/PicGo-
 
 ## Quickstart
 
+Open a terminal in the project where you use your AI agent. If it does not recognize `npx`, install the current Node.js LTS with npm, reopen the terminal, and check `npx --version`. [Node.js downloads](https://nodejs.org/en/download)
+
 ```bash
 npx skills@latest add PicGo/skills
 ```
 
-Pick the skills you want when prompted, and you're ready to go.
+If the installer asks for Git, you can use a ZIP instead. Choose **Code → Download ZIP** on this repository, extract it, then run `npx skills@latest add "/path/to/extracted/skills-main"` from your project. Replace the quoted path with the folder containing this README.
+
+Choose the skills you want. To try `picgo-media`, open the folder containing your video in your agent and ask **“Trim my recording from 8 to 28 seconds and give me a local MP4.”** The agent checks which tools are installed and guides you through any missing setup. Adjust the timestamps to fit your recording.
 
 ## Skills
 
