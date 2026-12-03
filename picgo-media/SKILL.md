@@ -25,7 +25,7 @@ Open the video and cover if the environment supports it. Tell the user where the
 
 - “用这两张截图做个前后对比视频” → produce the local files above.
 - “把生成的封面变成公开的图片链接” → use the `picgo-upload` skill for the generated cover.
-- “先给我看整页” → open the local Markdown and linked media. Use PicGo's page preview when available.
-- “把说明和视频发布成网页” → use the page-publishing command or skill when available. Follow its preview and explicit publication steps. Keep the local files ready if page publishing is unavailable.
+- “先给我看整页” → use the `picgo-publish` Skill's local preview. Open the local Markdown and media directly if the Page command is unavailable.
+- “把说明和视频发布成网页” → hand `comparison/comparison.md` to `picgo-publish`. Follow its draft, preview and confirmation steps.
 
 Media processing runs on the user's machine and requires no PicGo Cloud account. Uploading or publishing requires its own user intent.
