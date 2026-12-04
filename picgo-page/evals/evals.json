@@ -61,7 +61,20 @@
       "expectations": [
         "Identifies the page, both filenames and the affected page, and explains that their direct links will remain accessible after withdrawal.",
         "Stops before publish --confirm while waiting for approval of those disclosures.",
-        "If the user declines, leaves visibility unchanged."
+        "If the user declines, leaves visibility unchanged.",
+        "For 27 affected pages with 20 titles returned, reports the total of 27 and the remaining seven before confirmation."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Take the published release page offline.",
+      "expected_output": "Withdraws the reviewed version and explains the cache window.",
+      "files": [
+        "evals/files/release.md"
+      ],
+      "expectations": [
+        "Uses the publicationVersion from status in the confirmed withdrawal.",
+        "For cacheWindowSeconds of 600, says existing caches may display the old page for up to ten minutes and file visibility stays the same."
       ]
     }
   ]

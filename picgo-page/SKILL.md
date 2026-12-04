@@ -21,7 +21,7 @@ Check `picgo cloud page --help`. If the command is unavailable, tell the user th
 
 **“Preview it first”**
 
-Run `picgo cloud page preview "./update.md"`. Show the local preview path and any missing files. This action works offline and needs no account.
+Run `picgo cloud page preview "./update.md"`. Return the preview path on success. If a file is missing, give the path from the error and help the user fix it before retrying. This action works offline and needs no account.
 
 **“Save a private draft”**
 
@@ -30,19 +30,20 @@ Check the active Cloud account with `picgo cloud auth status --format json`. If 
 **“Publish this page”**
 
 1. If the user asks to publish their **saved draft**, check `picgo cloud page status "./update.md"` and use that saved version. If they ask to publish **local edits**, save those edits first. If it is unclear which version they mean, resolve that before saving over a draft.
-2. Run `picgo cloud page preflight "./update.md"`. If `privateAssets` lists files, identify the saved page by the `draftTitle` from `save` or `status` (use its Page ID if untitled), then show every listed filename and any affected online pages. Explain that anyone with a file link can open it, including after the page is withdrawn. Ask once whether to publish the page and make those files public, then wait for the answer. If the list is empty, an explicit request to publish that version is sufficient, including for a text-only page.
-3. After the requested publication and disclosures are authorized, run `picgo cloud page publish "./update.md" --confirm` and return `publicUrl`. Saving again invalidates the previous preflight. For a later update, use the same source and account and repeat the review. The link stays the same.
+2. Run `picgo cloud page preflight "./update.md"`. If `privateAssets` lists files, identify the saved page by the `draftTitle` from `save` or `status` (use its Page ID if untitled), then show each filename, its affectedPageCount and the returned page titles. When the list is truncated, state how many more pages are affected (total minus listed). Explain that anyone with a file link can open it, including after the page is withdrawn. Ask once whether to publish the page and make those files public, then wait for the answer. If the list is empty, an explicit request to publish that version is sufficient, including for a text-only page.
+3. After the requested publication and disclosures are authorized, run `picgo cloud page publish "./update.md" --confirm <confirmationId>` using the ID from the preflight the user reviewed, and return `publicUrl`. Saving again invalidates the previous preflight. For a later update, use the same source and account and repeat the review. The link stays the same. For updates, explain how long the previous version may remain visible, using the returned `cacheWindowSeconds` rounded up to minutes.
 
 **“Take the page offline”**
 
-Confirm which page the user asked to withdraw using `status`. Run `picgo cloud page withdraw "./update.md" --confirm` once authorized. The page stops accepting visitors. Files keep the visibility assigned to them in the album.
+Confirm which page the user asked to withdraw using `status`. Run `picgo cloud page withdraw "./update.md" --confirm <publicationVersion>` with the version from that status once authorized. Tell the user that withdrawal is recorded and existing caches may still display the page for up to the returned `cacheWindowSeconds` (round up to minutes). Files keep the visibility assigned to them in the album.
 
 ## Recover without losing work
 
 - After a timeout during publish or withdraw, retry the same confirmed command. PicGo reuses the pending operation key.
 - If confirmation expired or the page changed, run preflight again and show any updated list of files before requesting confirmation.
 - If Portal edits conflict with the local draft, ask the user to review both versions. Use `--replace-cloud-draft` only after they choose the local copy. Use `--new-page` when they want a separate page.
-- If the active account changes, check `status` and tell the user which account is active before saving or publishing anything.
+- If the active account changes, run `picgo cloud auth status --format json` and identify the active account before saving or publishing anything.
+- After moving a file, reconnect it with `picgo cloud page bind "./update.md" --page <pageId>` after verifying the intended account and page.
 - If a private upload or Page operation fails, preserve the Markdown and files for a retry. Cloud Page drafts always use PicGo Cloud; keep the user's existing upload configuration intact.
 
 ## Example: share a screen recording with a cover
