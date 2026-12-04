@@ -28,8 +28,13 @@ function run(tool, args) {
 }
 
 function inputArgs(file) {
-  const still = imageTypes.includes(extname(file).toLowerCase());
-  return ["-protocol_whitelist", "file", ...(still ? ["-f", "image2", "-pattern_type", "none"] : []), "-i", file];
+  const ext = extname(file).toLowerCase();
+  if (imageTypes.includes(ext)) return ["-protocol_whitelist", "file", "-f", "image2", "-pattern_type", "none", "-i", file];
+  // Select the standalone container before either tool opens the file.
+  const format = { ".mp4": "mov", ".m4v": "mov", ".mov": "mov", ".m4a": "mov",
+    ".mkv": "matroska", ".webm": "matroska", ".mp3": "mp3", ".wav": "wav", ".flac": "flac", ".ogg": "ogg" }[ext];
+  if (!format) throw new Error(`Unsupported media extension: ${ext}`);
+  return ["-protocol_whitelist", "file", "-f", format, ...(format === "mov" ? ["-enable_drefs", "0"] : []), "-i", file];
 }
 
 function probe(file) {
