@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -77,4 +77,11 @@ test("edits playable clips, matches a mixed-audio join, and extracts a real fram
   reject(["thumbnail", joined.output, "missing.png", "20"], /before the end/);
   reject(["trim", "silent.mp4", "missing.mp4", "0.8", "0.3"], /start and end/);
   assert.ok(!existsSync(join(cwd, "missing.mp4")));
+});
+
+test("rejects a playlist renamed as a supported video container", t => {
+  const { cwd, reject } = workspace(t);
+  writeFileSync(join(cwd, "playlist.mp4"), "#EXTM3U\n");
+  reject(["thumbnail", "playlist.mp4", "thumb.png", "0"], /invalid data|moov atom/i);
+  assert.equal(existsSync(join(cwd, "thumb.png")), false);
 });
