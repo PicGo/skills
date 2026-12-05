@@ -43,7 +43,7 @@ For still images use PNG, JPEG or WebP; the output extension selects the format.
 
 ## Finish the task
 
-Show the result path and relevant dimensions, duration or file size. For a public file link, use `picgo-upload` when requested. A Markdown page can reference local output, for example `![Cover](./cover.jpg)` and, in a separate paragraph, `[Play the demo](./demo.mp4)`. Follow the user's intent before uploading or publishing.
+Show the result path and relevant dimensions, duration or file size. If the user asks for a standalone file link, use `picgo-upload`. If they ask for a page with text and media, give the local files to `picgo-page`. Its Markdown can reference `![Cover](./cover.jpg)` and, in a separate paragraph, `[Play the demo](./demo.mp4)`. A request to edit media is complete once the local output is ready.
 
 For a before-and-after demo from two PNG or JPEG screenshots, the optional `scripts/comparison.mjs "before.png" "after.png"` recipe produces a four-second clip, a side-by-side cover and a Markdown file under `comparison/`.
 
