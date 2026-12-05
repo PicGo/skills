@@ -25,11 +25,11 @@ For page settings and examples of alerts, collapsible sections and highlighted c
 
 ## Act on the user's request
 
-When the user asks for a PicGo Cloud preview or a draft, use the private draft flow. If the user asks to keep everything local, leave the Markdown and media on their device. If it is unclear whether they want a Cloud upload or a local edit, check before uploading. If the draft is already saved and the user only wants to see it, get its `draftUrl` with `picgo cloud page status "./update.md"`.
+When the user asks for a PicGo Cloud preview or a draft, use the private draft flow. If the user asks to keep everything local, leave the Markdown and media on their device. If it is unclear whether they want a Cloud upload or a local edit, check before uploading. If the draft is already saved and the user only wants to see it, get its `previewUrl` with `picgo cloud page status "./update.md"`.
 
 **“Preview or save this as a private draft”**
 
-Check the active Cloud account with `picgo cloud auth status --format json`. If the session is signed out or invalid, direct the user to `picgo cloud login`. Run `picgo cloud page save "./update.md"` with optional `--title` and `--cover` for an in-directory cover image. New uploads for the draft are private. An existing live page continues serving its previous version. Return `draftUrl` and tell the user to sign in with the same account to open the editor's private preview. If a file is missing, give the path from the error and help fix it before retrying.
+Check the active Cloud account with `picgo cloud auth status --format json`. If the session is signed out or invalid, direct the user to `picgo cloud login`. Run `picgo cloud page save "./update.md"` with optional `--title` and `--cover` for an in-directory cover image. New uploads for the draft are private. An existing live page continues serving its previous version. Return `previewUrl` first and tell the user to sign in with the same account to review it. The preview refreshes when they return to the tab. Use `draftUrl` when they want to edit in Cloud or when an older CLI build only returns the editor link. If a file is missing, give the path from the error and help fix it before retrying.
 
 **“Publish this page”**
 
