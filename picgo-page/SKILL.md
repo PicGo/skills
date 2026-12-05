@@ -19,6 +19,8 @@ Check `picgo cloud page --help`. If the command is unavailable, tell the user th
 
 Use `##` and `###` for sections. PicGo generates the outline when there are multiple sections. If the user wants the outline hidden, set `outline: false` between the opening and closing `---` at the top of the Markdown file, preserving other fields in an existing YAML header. When sharing a section link that must survive a rename, keep an explicit anchor such as `## Summary {#summary}`.
 
+For new Markdown, set `lang` in the same YAML header to match the article, for example `lang: zh-CN`. Built-in labels are available in `en`, `zh-CN`, `zh-TW`, `ja`, and `ko`. Keep the author's existing language setting unless they ask to change it.
+
 For page settings and examples of alerts, collapsible sections and highlighted code, use the [PicGo Cloud Markdown reference](https://docs.picgo.app/cloud/pages#markdown-formatting). Check how the page looks in the Cloud editor's private preview.
 
 ## Act on the user's request
