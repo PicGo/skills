@@ -1,6 +1,6 @@
 ---
 name: picgo-page
-description: "Previews Markdown and its media locally, saves private PicGo Cloud drafts, and publishes, updates or withdraws pages on request. Use when the user wants to see a Markdown file as a page, keep a page draft or share a whole illustrated guide."
+description: "Saves Markdown and its media as private PicGo Cloud drafts for browser preview, and publishes, updates or withdraws pages on request. Use when the user wants to preview a PicGo Cloud page, save a draft or share a whole illustrated guide."
 metadata:
   version: "1.0.0"
 ---
@@ -19,19 +19,15 @@ Check `picgo cloud page --help`. If the command is unavailable, tell the user th
 
 Use `##` and `###` for sections. PicGo generates the outline when there are multiple sections. If the user wants the outline hidden, set `outline: false` between the opening and closing `---` at the top of the Markdown file, preserving other fields in an existing YAML header. When sharing a section link that must survive a rename, keep an explicit anchor such as `## Summary {#summary}`.
 
-For the current settings and examples of alerts, collapsible sections and highlighted code, use the [PicGo Cloud Markdown reference](https://docs.picgo.app/cloud/pages#markdown-formatting). Preview the result before saving or publishing. If the local CLI predates the formatting feature, use the Cloud draft's private preview to check the result.
+For page settings and examples of alerts, collapsible sections and highlighted code, use the [PicGo Cloud Markdown reference](https://docs.picgo.app/cloud/pages#markdown-formatting). Check how the page looks in the Cloud editor's private preview.
 
 ## Act on the user's request
 
-“Make this a page and show me” calls for a local preview. If “send it to me” could mean a preview or a public URL, generate the local preview, return its path, and ask whether they also want a link others can open. A request to save a PicGo Cloud draft ends after the private save.
+When the user asks for a PicGo Cloud preview or a draft, use the private draft flow. If the user asks to keep everything local, leave the Markdown and media on their device. If it is unclear whether they want a Cloud upload or a local edit, check before uploading. If the draft is already saved and the user only wants to see it, get its `draftUrl` with `picgo cloud page status "./update.md"`.
 
-**“Preview it first”**
+**“Preview or save this as a private draft”**
 
-Run `picgo cloud page preview "./update.md"`. Return the preview path on success. If a file is missing, give the path from the error and help the user fix it before retrying. This action works offline and needs no account.
-
-**“Save a private draft”**
-
-Check the active Cloud account with `picgo cloud auth status --format json`. If the session is signed out or invalid, direct the user to `picgo cloud login`. Run `picgo cloud page save "./update.md"` with optional `--title` and `--cover` for an in-directory cover image. New uploads for the draft are private. An existing live page continues serving its previous version. Report the Page ID and that the draft is available under **My pages**.
+Check the active Cloud account with `picgo cloud auth status --format json`. If the session is signed out or invalid, direct the user to `picgo cloud login`. Run `picgo cloud page save "./update.md"` with optional `--title` and `--cover` for an in-directory cover image. New uploads for the draft are private. An existing live page continues serving its previous version. Return `draftUrl` and tell the user to sign in with the same account to open the editor's private preview. If a file is missing, give the path from the error and help fix it before retrying.
 
 **“Publish this page”**
 
@@ -54,7 +50,7 @@ Confirm which page the user asked to withdraw using `status`. Run `picgo cloud p
 
 ## Example: share a screen recording with a cover
 
-For “trim my screen recording, pick a cover and show me the page,” use `picgo-media` to produce `tour.mp4` and `cover.jpg`. Write `tour.md` beside them:
+For “trim my screen recording, pick a cover and show me a PicGo Cloud draft,” use `picgo-media` to produce `tour.mp4` and `cover.jpg`. Write `tour.md` beside them.
 
 ```markdown
 # Product tour
@@ -64,4 +60,4 @@ For “trim my screen recording, pick a cover and show me the page,” use `picg
 [Watch the walkthrough](./tour.mp4)
 ```
 
-Run `picgo cloud page preview "./tour.md" --cover "./cover.jpg"` and give the user the local preview. If they later ask for a private draft, use `save` with the same file and cover. When they ask to publish, follow the preflight and confirmation steps above.
+Run `picgo cloud page save "./tour.md" --cover "./cover.jpg"` and give the user the private draft link. When they ask to publish, follow the preflight and confirmation steps above.

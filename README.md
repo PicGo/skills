@@ -20,7 +20,7 @@ Choose the skills you want. To try `picgo-media`, open the folder containing you
 
 - **[picgo-upload](picgo-upload/SKILL.md)** — Upload images or files with PicGo and get back a hosted, shareable URL. The go-to skill for inserting images into docs/markdown, hosting screenshots, or sharing files as public download links. `v1.1.0`: supports choosing a specific uploader/configuration per upload (`--uploader` / `--configName` / `--configId`; PicGo ≥ 3.0.3, PicGo-Core ≥ 3.1.0).
 - **[picgo-media](picgo-media/SKILL.md)** — Trim, join and compress videos, resize or crop images, make thumbnails, and extract audio. Runs locally with FFmpeg and requires no account. Install just this skill with `npx skills@latest add PicGo/skills --skill picgo-media`.
-- **[picgo-page](picgo-page/SKILL.md)** — Preview Markdown with images, video and audio, save a private draft, publish or update the page at the same URL, and take it offline. Uses the `picgo cloud page` CLI. Install just this skill with `npx skills@latest add PicGo/skills --skill picgo-page`.
+- **[picgo-page](picgo-page/SKILL.md)** — Save Markdown, images, video and audio as a private draft and preview it in the PicGo Cloud editor. Publish or update the page at the same URL, or take it offline. Uses the `picgo cloud page` CLI. Install just this skill with `npx skills@latest add PicGo/skills --skill picgo-page`.
 - **[picgo-notion-migrate](picgo-notion-migrate/SKILL.md)** — Free up Notion storage (the Free plan's 512 MB limit) by moving images already uploaded to Notion to your image host with [picgo-plugin-notion-migrator](https://github.com/PicGo/picgo-plugin-notion-migrator). Blocks are updated in place, so captions, comments and block links survive. `v1.0.0`.
 
 ## About
