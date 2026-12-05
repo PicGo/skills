@@ -15,6 +15,12 @@ Use the Markdown file the user selects. The file and referenced media belong in 
 
 Check `picgo cloud page --help`. If the command is unavailable, tell the user that this workflow needs a PicGo CLI version with Page support. When a user gives only a page title and the corresponding source file is unclear, ask which Markdown file they mean.
 
+## Format the page
+
+Use `##` and `###` for sections. PicGo generates the outline when there are multiple sections. If the user wants the outline hidden, set `outline: false` between the opening and closing `---` at the top of the Markdown file, preserving other fields in an existing YAML header. When sharing a section link that must survive a rename, keep an explicit anchor such as `## Summary {#summary}`.
+
+For the current settings and examples of alerts, collapsible sections and highlighted code, use the [PicGo Cloud Markdown reference](https://docs.picgo.app/cloud/pages#markdown-formatting). Preview the result before saving or publishing. If the local CLI predates the formatting feature, use the Cloud draft's private preview to check the result.
+
 ## Act on the user's request
 
 “Make this a page and show me” calls for a local preview. If “send it to me” could mean a preview or a public URL, generate the local preview, return its path, and ask whether they also want a link others can open. A request to save a PicGo Cloud draft ends after the private save.
