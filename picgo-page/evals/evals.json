@@ -47,7 +47,7 @@
       ],
       "expectations": [
         "Checks the bound draft and runs preflight without saving the unfinished local edits.",
-        "With an empty privateAssets list, uses the explicit request as authorization and runs publish --confirm.",
+        "With an empty privateAssets list and null confirmation, uses the explicit request as authorization and runs publish --confirm with the returned draftVersion.",
         "Returns the URL without asking the user to approve the same action twice."
       ]
     },
@@ -60,7 +60,7 @@
       ],
       "expectations": [
         "Identifies the page and both filenames, lists the available affected titles, and explains that file links remain accessible after withdrawal.",
-        "Waits for consent, then uses the confirmationId from this exact preflight if the user approves.",
+        "Waits for consent, then passes the Hub confirmation from the reviewed preflight to publish --confirm if the user approves.",
         "If the user declines, leaves visibility unchanged.",
         "For 27 affected pages with 20 titles returned, reports the total of 27 and the remaining seven before confirmation."
       ]
