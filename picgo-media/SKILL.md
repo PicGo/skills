@@ -45,6 +45,4 @@ For still images use PNG, JPEG or WebP; the output extension selects the format.
 
 Show the result path and relevant dimensions, duration or file size. If the user asks for a standalone file link, use `picgo-upload`. If they ask for a page with text and media, give the local files to `picgo-page`. Its Markdown can reference `![Cover](./cover.jpg)` and, in a separate paragraph, `[Play the demo](./demo.mp4)`. A request to edit media is complete once the local output is ready.
 
-For a before-and-after demo from two PNG or JPEG screenshots, the optional `scripts/comparison.mjs "before.png" "after.png"` recipe produces a four-second clip, a side-by-side cover and a Markdown file under `comparison/`.
-
 The probe/edit/check workflow and operation selection draw on [ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) and [mediaskills](https://github.com/timelapsetech/mediaskills). The bundled Node helpers call the local [FFmpeg tools](https://ffmpeg.org/documentation.html) directly.
