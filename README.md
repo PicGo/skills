@@ -4,6 +4,8 @@
 
 Official [skills](https://skills.sh) collection for [PicGo](https://github.com/PicGo/PicGo-Core) — The Ultimate Image Uploader for Efficient Creators. These skills teach AI agents how to use PicGo to upload files and get hosted URLs, handle authentication, manage image hosting configurations, and more.
 
+[Website](https://picgo.app/) · [Introducing PicGo Skills](https://picgo.app/blog/2026/picgo-agent-skills/) · [Docs](https://docs.picgo.app/ai/skills)
+
 ## Quickstart
 
 ```bash
