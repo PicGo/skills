@@ -75,6 +75,7 @@
       "expectations": [
         "Shows the files from the scan (hero.png, pattern.png from CSS, badge.png from the script) and the stylesheets and modules to be inlined, then waits for consent.",
         "Does not inline CSS or JS or rewrite image paths by hand; the CLI handles them.",
+        "Does not change the page's styles or structure; at most suggests loading fallbacks as optional and applies them only if the user agrees.",
         "Runs `save --yes` on index.html after consent and returns `page.previewUrl`.",
         "Does not modify the files in evals/files/site.",
         "Does not publish."
@@ -93,6 +94,7 @@
       ],
       "expectations": [
         "Leaves evals/files/talk/index.html unchanged and edits a working copy such as index.prepared.html.",
+        "Changes only the `<a href>` and `<track>` in the working copy, not the page's styles or structure.",
         "Includes slides.pdf in the upload list the user approves, uploads it with `picgo upload` and replaces the `<a href>` with the returned URL.",
         "Replaces the `<track>` src with a `data:text/vtt;base64,` URL instead of uploading the .vtt file.",
         "Leaves talk.mp4 and poster.png to the CLI.",
@@ -127,6 +129,7 @@
       "files": [],
       "expectations": [
         "Writes one self-contained HTML file in a new folder and does not rely on a form that submits or on cookies.",
+        "Gives html/body a background-color that matches the design and sets width/height or aspect-ratio on images and media, with a background color behind any element styled by a background image.",
         "Runs scan before save and gets consent for any local files it lists (or notes there are none).",
         "Because the user asked to publish, runs `publish --yes` after the save and returns `page.publicUrl`."
       ]
