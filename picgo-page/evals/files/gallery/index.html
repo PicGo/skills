@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flip-book gallery</title>
+  <style>
+    body { display: grid; place-items: center; gap: 1rem; min-height: 100vh; margin: 0; font-family: system-ui, sans-serif; }
+    #frame { width: 128px; height: 128px; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <img id="cover" alt="Gallery cover" width="256">
+  <img id="frame" alt="Animation frame">
+  <script type="module" src="./js/viewer.js"></script>
+</body>
+</html>
