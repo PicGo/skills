@@ -1,0 +1,6 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f6f6fa url("../img/pattern.png") repeat;
+  color: #1d1d29;
+}
