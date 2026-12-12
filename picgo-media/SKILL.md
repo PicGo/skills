@@ -1,11 +1,14 @@
 ---
 name: picgo-media
-description: "Edits local video, images and audio with FFmpeg. Use when the user asks to trim, join or compress clips, resize or crop pictures, extract a thumbnail or audio track, or prepare media for a page."
+description: "Experimental. Edits local video, images and audio with FFmpeg. Use when the user asks to trim, join or compress clips, resize or crop pictures, or extract a thumbnail or audio track."
 metadata:
   version: "1.0.0"
+  status: "experimental"
 ---
 
 # PicGo Media
+
+> **Experimental.** This skill isn't intended for general use yet; its setup and commands may change. Other PicGo skills don't depend on it.
 
 Use this skill when someone wants a local edit, a smaller file for the web, or a cover image. Ask for a missing cut point or output size if it changes the requested edit. Keep originals and use a fresh output filename.
 

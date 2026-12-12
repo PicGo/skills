@@ -9,11 +9,11 @@ metadata:
 
 `picgo cloud page` turns a Markdown file (`.md`, `.markdown`) or an HTML file (`.html`, `.htm`) into a PicGo Cloud page. The CLI scans the file for local media, uploads it with the user's **current image host**, rewrites the links in a copy written next to the source (`<name>.picgo.md` or `<name>.picgo.html`; the original is never modified), and saves a draft. For HTML it also inlines local stylesheets, fonts, scripts, ES modules and JSON/text data files, so the page becomes one self-contained file.
 
-Use `picgo-media` first if a clip or image needs editing. Use `picgo-upload` when the user wants a standalone file link rather than a page.
+Use `picgo-upload` when the user wants a standalone file link rather than a page. This skill works with the user's existing files and needs no other skill.
 
 ## Before you start
 
-- Run `picgo cloud page --help`. If the command is missing, tell the user this workflow needs a PicGo CLI version with Page support.
+- Run `picgo cloud page --help`. If the command is missing, tell the user this workflow needs PicGo CLI 3.3.0 or later (`npm install picgo -g`).
 - Run `picgo cloud auth status --format json`. If signed out or invalid, ask the user to run `picgo cloud login` in their own terminal. Without a token it waits for a browser callback, so don't run it yourself.
 - Pages are in limited preview. If a command fails with `PAGE_AUTHORING_DISABLED` (or HTTP 403), tell the user Pages aren't available for their account yet and stop. Don't retry or work around it.
 - Commands print JSON on stdout. Prompts, progress and warnings go to stderr. Errors print `{"error":{"code","message","details"}}` on stderr with exit code 1. A `save` where some uploads failed also exits 1, but the page is still saved.
@@ -99,14 +99,14 @@ To take a page offline, confirm which page with `status`, then run `picgo cloud 
 - **`PAGE_LOCAL_CHANGED`**: see step 1 of publishing.
 - **`PAGE_NOT_BOUND`**: the file was never saved with this account, or it moved. Find the page with `list`, confirm it with the user, then run `picgo cloud page bind <file> --page <id>`.
 - **Timeouts or `PAGE_OPERATION_PENDING`**: run the same `publish` or `withdraw` again; it reuses the pending request. Use `status --forget-pending <key>` only if the user wants to drop it.
-- **`PAGE_HTML_TOO_LARGE` / `PAGE_SOURCE_TOO_LARGE`**: shrink large media with `picgo-media`, or reference large inlined files as uploaded media instead.
+- **`PAGE_HTML_TOO_LARGE` / `PAGE_SOURCE_TOO_LARGE`**: ask the user for smaller versions of large media, or reference large inlined files as uploaded media instead.
 - **`PAGE_CONFIRMATION_REQUIRED`**: the command needs `--yes`. Get the user's consent first.
 - **Account changes**: pages are bound per account. Check `picgo cloud auth status --format json` before saving or publishing again.
 - If uploads fail, keep the source and files for a retry, and leave the user's upload configuration as it is.
 
 ## Example: a screen recording with a cover
 
-For "trim my screen recording, pick a cover and show me a PicGo Cloud preview," use `picgo-media` to make `tour.mp4` and `cover.jpg`, then write `tour.md` beside them:
+For "make a PicGo Cloud page from my screen recording tour.mp4 with cover.jpg as the cover," write `tour.md` beside the two files:
 
 ```markdown
 # Product tour
