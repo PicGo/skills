@@ -3,22 +3,24 @@
 // (default http://127.0.0.1:36677) and print the same JSON as `picgo cloud page <command>`.
 //
 // The app saves pages with its own login and image host, and uploads media through its normal upload flow. Apps
-// without Pages support answer the page routes with 404 and no error code; the caller then uses the picgo CLI.
+// older than 3.1.0 have no page routes and answer 404 with no error code; the caller then uses the picgo CLI.
 //
 // The server refuses page requests that carry an Origin header (browser pages). This script uses node:http, which
 // sends none; never call these routes from a browser. Zero dependencies; Node >= 18.
 //
 // Usage:
 //   node page-server.mjs probe
-//   node page-server.mjs scan <file> [--cover <file-or-url>] [--page <id> | --new-page]
+//   node page-server.mjs scan <file> [--cover <file-or-url>] [--page <id> | --new-page] [upload target]
 //   node page-server.mjs save <file> [--title <text>] [--cover <file-or-url> | --no-cover] [--page <id> | --new-page]
-//                             [--replace-cloud-draft] [--force-upload] [--no-local-copy]
+//                             [--replace-cloud-draft] [--force-upload] [--no-local-copy] [upload target]
 //   node page-server.mjs status <file>
 //   node page-server.mjs list [--search <text>] [--limit <n>] [--offset <n>]
 //   node page-server.mjs publish <pageId> [--expected-draft-version <n>] [--expected-publication-version <n>]
 //   node page-server.mjs withdraw <pageId> [--expected-publication-version <n>]
 //   node page-server.mjs upload <file> [file ...]   upload files a page links to (a PDF download, ...) with the app's
 //                                                   image host; prints [{ imgUrl, ... }] like `picgo upload --format json`
+// Upload target (scan/save, this request only, same as `picgo upload`): --uploader <type> [--configName <name> |
+// --configId <id>]. An unknown uploader or configuration is refused with 400 before anything is uploaded.
 // Every command also accepts --port <n>, --host <host> and --secret <secret>.
 //
 // Output: the route's `result` as JSON on stdout. Errors go to stderr; a page error prints
@@ -29,7 +31,7 @@
 //   1  usage error, or the server returned a page error (read error.code)
 //   2  PicGo app not running → use the picgo CLI
 //   3  the app's server has a secret and none (or a wrong one) was given → pass --secret, or use the picgo CLI
-//   4  the app has no Pages support (404 without an error code) → use the picgo CLI
+//   4  the app is older than 3.1.0 and has no page routes (404 without an error code) → use the picgo CLI
 
 import http from 'node:http'
 import { existsSync } from 'node:fs'
@@ -42,12 +44,14 @@ const HEARTBEAT_TIMEOUT_MS = 1500
 
 const EXIT = { OK: 0, ERROR: 1, NO_SERVER: 2, AUTH: 3, NO_PAGES: 4 }
 
+const TARGET_FLAGS = ['--uploader', '--configName', '--configId']
+
 const COMMANDS = {
   probe: { args: [] },
-  scan: { args: ['file'], flags: ['--cover', '--page'], switches: ['--new-page'] },
+  scan: { args: ['file'], flags: ['--cover', '--page', ...TARGET_FLAGS], switches: ['--new-page'] },
   save: {
     args: ['file'],
-    flags: ['--title', '--cover', '--page'],
+    flags: ['--title', '--cover', '--page', ...TARGET_FLAGS],
     switches: ['--new-page', '--no-cover', '--replace-cloud-draft', '--force-upload', '--no-local-copy']
   },
   status: { args: ['file'] },
@@ -68,9 +72,10 @@ function usage () {
   const lines = [
     'Usage: node page-server.mjs <command> [options]',
     '  probe                                  check the app has Pages support and is signed in',
-    '  scan <file> [--cover <file-or-url>] [--page <id> | --new-page]',
+    '  scan <file> [--cover <file-or-url>] [--page <id> | --new-page] [target]',
     '  save <file> [--title <t>] [--cover <file-or-url> | --no-cover] [--page <id> | --new-page]',
-    '              [--replace-cloud-draft] [--force-upload] [--no-local-copy]',
+    '              [--replace-cloud-draft] [--force-upload] [--no-local-copy] [target]',
+    '  target: --uploader <type> [--configName <name> | --configId <id>] (this request only)',
     '  status <file>',
     '  list [--search <text>] [--limit <n>] [--offset <n>]',
     '  publish <pageId> [--expected-draft-version <n>] [--expected-publication-version <n>]',
@@ -143,6 +148,10 @@ function cover (opts) {
   const value = opts.values['--cover']
   if (value === undefined) return undefined
   return /^https?:\/\//i.test(value) ? value : path.resolve(value)
+}
+
+function target (opts) {
+  return { uploader: opts.values['--uploader'], configName: opts.values['--configName'], configId: opts.values['--configId'] }
 }
 
 // --- Secret -------------------------------------------------------------------
@@ -222,7 +231,7 @@ async function call (opts, method, route, init) {
       'beside this script or in the environment, or use the picgo CLI.')
   }
   if (res.status === 404 && !code) {
-    fail(EXIT.NO_PAGES, 'This PicGo app has no Pages support (404 for the page routes). Use the picgo CLI, or update the app.')
+    fail(EXIT.NO_PAGES, 'This PicGo app is older than 3.1.0 and has no page routes (404). Use the picgo CLI, or update PicGo to 3.1.0 or later.')
   }
   const error = { code: code ?? null, message: res.data?.message || res.text.trim() || `HTTP ${res.status}` }
   if (res.data?.details !== undefined) error.details = res.data.details
@@ -239,7 +248,13 @@ function routeFor (opts) {
       return ['GET', '/page/list', { query: { limit: 1 } }]
     case 'scan':
       return ['POST', '/page/scan', {
-        body: { path: absoluteFile(arg), pageId: v['--page'], newPage: opts.on.has('--new-page') || undefined, cover: cover(opts) }
+        body: {
+          path: absoluteFile(arg),
+          pageId: v['--page'],
+          newPage: opts.on.has('--new-page') || undefined,
+          cover: cover(opts),
+          ...target(opts)
+        }
       }]
     case 'save':
       return ['POST', '/page/save', {
@@ -251,7 +266,8 @@ function routeFor (opts) {
           cover: cover(opts),
           replaceCloudDraft: opts.on.has('--replace-cloud-draft') || undefined,
           forceUpload: opts.on.has('--force-upload') || undefined,
-          localCopy: opts.on.has('--no-local-copy') ? false : undefined
+          localCopy: opts.on.has('--no-local-copy') ? false : undefined,
+          ...target(opts)
         }
       }]
     case 'status':

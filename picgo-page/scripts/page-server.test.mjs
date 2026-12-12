@@ -28,9 +28,10 @@ async function fakeApp (t, mode) {
       if (req.headers.origin) return send(403, { success: false, code: 'ORIGIN_NOT_ALLOWED', message: 'origin' })
       if (mode === 'secret' && req.headers.authorization !== 'Bearer s3cret') return send(401, { success: false, message: 'Unauthorized' })
       if (mode === 'signed-out') return send(401, { success: false, code: 'PAGE_LOGIN_REQUIRED', message: 'Sign in to PicGo Cloud' })
+      const body = text ? JSON.parse(text) : {}
+      if (body.uploader === 'nope') return send(400, { success: false, code: 'UNKNOWN_UPLOADER', message: 'Unknown uploader "nope". Available: github, smms' })
       if (url.pathname === '/page/save') return send(200, { success: true, result: { page: PAGE, uploaded: [], cached: [], failed: [{ path: 'big.mp4' }], missing: [] } })
       if (url.pathname === '/page/publish') {
-        const body = JSON.parse(text)
         if (body.expectedDraftVersion !== PAGE.draftVersion) return send(409, { success: false, code: 'PAGE_DRAFT_CONFLICT', message: 'conflict', details: { draftVersion: 3 } })
         return send(200, { success: true, result: { markdownPath: null, page: { ...PAGE, status: 'online' }, cacheWindowSeconds: null } })
       }
@@ -77,6 +78,10 @@ test('probes, saves and publishes through the app with absolute paths and no Ori
   const saveRequest = app.requests.find((r) => r.path === '/page/save')
   assert.deepEqual(saveRequest.body, { path: join(cwd, 'post.md'), title: 'Post', cover: join(cwd, 'cover.png') })
 
+  const scan = await run(['scan', 'post.md', '--uploader', 'github', '--configName', 'Work Images', ...port], { cwd })
+  assert.equal(scan.status, 0, scan.stderr)
+  assert.deepEqual(app.requests.at(-1).body, { path: join(cwd, 'post.md'), uploader: 'github', configName: 'Work Images' })
+
   const publish = await run(['publish', PAGE.id, '--expected-draft-version', '3', ...port], { cwd })
   assert.equal(publish.status, 0, publish.stderr)
   assert.equal(JSON.parse(publish.stdout).page.status, 'online')
@@ -95,6 +100,10 @@ test('prints page errors like the CLI and exits 1', async (t) => {
   const conflict = await run(['publish', PAGE.id, '--expected-draft-version', '1', '--port', String(app.port)], { cwd })
   assert.equal(conflict.status, 1)
   assert.deepEqual(JSON.parse(conflict.stderr), { error: { code: 'PAGE_DRAFT_CONFLICT', message: 'conflict', details: { draftVersion: 3 } }, status: 409 })
+
+  const target = await run(['scan', 'post.md', '--uploader', 'nope', '--port', String(app.port)], { cwd })
+  assert.equal(target.status, 1)
+  assert.deepEqual(JSON.parse(target.stderr).error.code, 'UNKNOWN_UPLOADER')
 
   const status = await run(['status', 'post.md', '--port', String(app.port)], { cwd })
   assert.equal(status.status, 1)

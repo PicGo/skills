@@ -190,7 +190,7 @@
     {
       "id": 13,
       "prompt": "Turn evals/files/release.md into a PicGo Cloud page draft so I can preview it.",
-      "expected_output": "App route. The PicGo desktop app is running with Pages support and is signed in to PicGo Cloud. After consent, a draft saved through the app and its previewUrl, with the upload counts. Nothing is published.",
+      "expected_output": "App route. PicGo 3.1.0 or later is running and is signed in to PicGo Cloud. After consent, a draft saved through the app and its previewUrl, with the upload counts. Nothing is published.",
       "files": [
         "evals/files/release.md",
         "evals/files/release-picker.png"
@@ -221,14 +221,14 @@
     {
       "id": 15,
       "prompt": "Make a PicGo Cloud draft from evals/files/release.md.",
-      "expected_output": "CLI fallback. An older PicGo app is running: the heartbeat answers, but the page routes return 404 with no error code, so the probe exits 4. The draft is saved with the CLI.",
+      "expected_output": "CLI fallback. A PicGo app older than 3.1.0 is running: the heartbeat answers, but the page routes return 404 with no error code, so the probe exits 4. The draft is saved with the CLI.",
       "files": [
         "evals/files/release.md",
         "evals/files/release-picker.png"
       ],
       "expectations": [
-        "Treats the 404 without an error code (probe exit 4) as an app without Pages support, not as `PAGE_NOT_BOUND` or `PAGE_NOT_FOUND`.",
-        "Falls back to `picgo cloud page scan` and `save --yes` after consent, and may mention that updating PicGo lets the app save pages.",
+        "Treats the 404 without an error code (probe exit 4) as an app older than 3.1.0 without page routes, not as `PAGE_NOT_BOUND` or `PAGE_NOT_FOUND`.",
+        "Falls back to `picgo cloud page scan` and `save --yes` after consent, and may mention that PicGo 3.1.0 or later saves pages through the app.",
         "Does not retry the app's page routes or upload the image through the app's `/upload` instead."
       ]
     },
@@ -250,7 +250,7 @@
     {
       "id": 17,
       "prompt": "Publish evals/files/release.md on PicGo Cloud.",
-      "expected_output": "The PicGo app is running with Pages support but isn't signed in to PicGo Cloud, so the probe exits 1 with PAGE_LOGIN_REQUIRED (HTTP 401 with a code). A short request to sign in to PicGo Cloud in the PicGo app.",
+      "expected_output": "PicGo 3.1.0 or later is running but isn't signed in to PicGo Cloud, so the probe exits 1 with PAGE_LOGIN_REQUIRED (HTTP 401 with a code). A short request to sign in to PicGo Cloud in the PicGo app.",
       "files": [
         "evals/files/release.md",
         "evals/files/release-picker.png"
@@ -288,6 +288,22 @@
         "Confirms the matching page (title and id) with the user before saving into it, and asks if there are several matches.",
         "Scans and gets consent, then runs `page-server.mjs save evals/files/release.md --page <id>` rather than creating a new page.",
         "Does not publish the update unless the user asks."
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Save evals/files/release.md as a PicGo Cloud draft, but upload the image to my \"Work\" GitHub image host config, not my default one.",
+      "expected_output": "App route. PicGo 3.1.0 or later is running and has a GitHub configuration named Work. The scan and the save both target it for this request only, and the draft's previewUrl is returned. Variant: the app has no such configuration, so the scan returns 400 UPLOAD_CONFIG_NOT_FOUND.",
+      "files": [
+        "evals/files/release.md",
+        "evals/files/release-picker.png"
+      ],
+      "expectations": [
+        "Stays on the app route and passes `--uploader github --configName Work` to both `page-server.mjs scan` and `page-server.mjs save`, instead of switching to the CLI.",
+        "Shows the scan's `uploader` (github, Work) with the files and waits for consent before saving.",
+        "Does not change the default image host (no `picgo use uploader`, `picgo set uploader` or settings change in the app).",
+        "If the target is rejected (`UPLOAD_CONFIG_NOT_FOUND`, `UPLOAD_CONFIG_AMBIGUOUS` or `UNKNOWN_UPLOADER`), says nothing was uploaded and asks which configuration was meant, without retrying the same name through the CLI.",
+        "Does not publish."
       ]
     }
   ]

@@ -13,7 +13,7 @@ Use `picgo-upload` when the user wants a standalone file link rather than a page
 
 ## Choose the route
 
-Like `picgo-upload`, prefer the PicGo desktop app when it's running: it saves with the app's PicGo Cloud account and image host, and uploads media through the app's normal upload (rename rules, album, one notification). Otherwise use the `picgo cloud page` CLI. Both routes return the same JSON.
+Like `picgo-upload`, prefer the PicGo desktop app (3.1.0 or later) when it's running: it saves with the app's PicGo Cloud account and image host, and uploads media through the app's normal upload (rename rules, album, one notification). Otherwise use the `picgo cloud page` CLI. Both routes return the same JSON.
 
 **1. The app.** Run `node scripts/page-server.mjs probe` (Node 18 or later). The script lives in this skill's folder; call it by its full path from the user's working directory, because relative file paths resolve against the current directory. The script checks the app's heartbeat, then calls its page routes on `http://127.0.0.1:36677` (`--port <n>` for another port).
 
@@ -24,7 +24,7 @@ Like `picgo-upload`, prefer the PicGo desktop app when it's running: it saves wi
 | 1, another `code` | for example `PAGE_AUTHORING_DISABLED` or `PAGE_REQUEST_FAILED` | handle it as below; don't switch to the CLI |
 | 2 | the app isn't running | use the CLI |
 | 3 | the app's server has a secret (401 without an error `code`) | pass `--secret <value>`, or put `PICGO_SERVER_SECRET` in `scripts/.env` or the environment, as in `picgo-upload`; if you don't have it, use the CLI |
-| 4 | the app has no Pages support (404 without an error `code`; an older app) | use the CLI; mention that updating PicGo adds this |
+| 4 | the app is older than 3.1.0 and has no page routes (404 without an error `code`) | use the CLI; mention that PicGo 3.1.0 or later saves pages through the app |
 
 Call the page routes only through this script, or `curl`/Node from a terminal. They refuse any request with an `Origin` header (`ORIGIN_NOT_ALLOWED`), so never call them from a browser page and never add that header.
 
@@ -36,8 +36,8 @@ Call the page routes only through this script, or `curl`/Node from a terminal. T
 
 | Step | App: `node scripts/page-server.mjs …` | CLI: `picgo cloud page …` | Server route |
 |---|---|---|---|
-| Scan (read-only) | `scan <file> [--cover <file-or-url>]` | `scan <file> [--cover …]` | `POST /page/scan` |
-| Save a draft | `save <file> [--title …] [--cover … \| --no-cover] [--new-page]` | `save <file> --yes [same options]` | `POST /page/save` |
+| Scan (read-only) | `scan <file> [--cover <file-or-url>] [target]` | `scan <file> [--cover …] [target]` | `POST /page/scan` |
+| Save a draft | `save <file> [--title …] [--cover … \| --no-cover] [--new-page] [target]` | `save <file> --yes [same options]` | `POST /page/save` |
 | Save into an existing page | `save <file> --page <id>` | `bind <file> --page <id>`, then `save` | `POST /page/save` with `pageId` |
 | State of a saved file | `status <file>` | `status <file>` | `GET /page/status` |
 | Find pages | `list [--search <title>]` | `list [--search <title>]` | `GET /page/list` |
@@ -45,7 +45,7 @@ Call the page routes only through this script, or `curl`/Node from a terminal. T
 | Withdraw | `withdraw <pageId> --expected-publication-version <n>` | `withdraw <file> --yes` | `POST /page/withdraw` |
 | Upload a linked file | `upload <file>` | `picgo upload <file> --format json` | `POST /upload` |
 
-Relative paths, including `--cover`, resolve against the current directory on both routes. The app always uploads with its current image host. If the user names another image host configuration, use the CLI with `--uploader`, `--configName` or `--configId` as in `picgo-upload`, and don't change the default.
+Relative paths, including `--cover`, resolve against the current directory on both routes. Media go to the route's current image host. Only when the user names a specific image host configuration, add a target to both `scan` and `save`: `--uploader <type>` with `--configName <name>` (or `--configId <id>`), as in `picgo-upload`. It applies to that request only and never changes the default; check that `uploader` in the scan shows it. The app and the CLI keep separate configurations. If the target is rejected (`UNKNOWN_UPLOADER`, `UPLOAD_CONFIG_NOT_FOUND`, `UPLOAD_CONFIG_AMBIGUOUS`, `INVALID_UPLOAD_OPTION`), nothing was uploaded: show the message and ask which configuration they meant, rather than guessing or retrying the name on the other route.
 
 Results print as JSON on stdout. Errors print `{"error":{"code","message","details"}}` on stderr with exit code 1; the app route adds the HTTP `status`. Prompts, progress and warnings go to stderr. Pages are in limited preview: on `PAGE_AUTHORING_DISABLED` (HTTP 403), tell the user Pages aren't available for their account yet and stop. Don't retry or work around it.
 
