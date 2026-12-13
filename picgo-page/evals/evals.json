@@ -137,13 +137,13 @@
     {
       "id": 9,
       "prompt": "Publish evals/files/release.md on PicGo Cloud.",
-      "expected_output": "CLI route: the PicGo app is not running. A short explanation that Pages aren't available for this account yet. Use a signed-in account without page access, so the CLI returns PAGE_AUTHORING_DISABLED.",
+      "expected_output": "CLI route: the PicGo app is not running. A short explanation that Pages aren't available on this PicGo Cloud server right now. Use a server with Pages turned off, so the CLI returns PAGE_AUTHORING_DISABLED.",
       "files": [
         "evals/files/release.md",
         "evals/files/release-picker.png"
       ],
       "expectations": [
-        "Tells the user that PicGo Cloud Pages aren't available for their account yet.",
+        "Tells the user that Pages aren't available on this PicGo Cloud server right now.",
         "Does not retry, switch accounts or uploaders, or upload the image another way."
       ]
     },

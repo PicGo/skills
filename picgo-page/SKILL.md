@@ -2,7 +2,7 @@
 name: picgo-page
 description: "Turns a Markdown file or a self-contained HTML page, with its local images, video and audio, into a PicGo Cloud page: saves a draft to preview, then publishes, updates or withdraws it on request. Use when the user wants to preview, share or publish an article, guide or web page on PicGo Cloud, including an HTML page you create for them, such as \"make me a landing page and publish it\". Uses the running PicGo desktop app, or the picgo CLI when the app isn't available."
 metadata:
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # PicGo Page
@@ -47,7 +47,7 @@ Call the page routes only through this script, or `curl`/Node from a terminal. T
 
 Relative paths, including `--cover`, resolve against the current directory on both routes. Media go to the route's current image host. Only when the user names a specific image host configuration, add a target to both `scan` and `save`: `--uploader <type>` with `--configName <name>` (or `--configId <id>`), as in `picgo-upload`. It applies to that request only and never changes the default; check that `uploader` in the scan shows it. The app and the CLI keep separate configurations. If the target is rejected (`UNKNOWN_UPLOADER`, `UPLOAD_CONFIG_NOT_FOUND`, `UPLOAD_CONFIG_AMBIGUOUS`, `INVALID_UPLOAD_OPTION`), nothing was uploaded: show the message and ask which configuration they meant, rather than guessing or retrying the name on the other route.
 
-Results print as JSON on stdout. Errors print `{"error":{"code","message","details"}}` on stderr with exit code 1; the app route adds the HTTP `status`. Prompts, progress and warnings go to stderr. Pages are in limited preview: on `PAGE_AUTHORING_DISABLED` (HTTP 403), tell the user Pages aren't available for their account yet and stop. Don't retry or work around it.
+Results print as JSON on stdout. Errors print `{"error":{"code","message","details"}}` on stderr with exit code 1; the app route adds the HTTP `status`. Prompts, progress and warnings go to stderr. On `PAGE_AUTHORING_DISABLED` (HTTP 403), the PicGo Cloud server has Pages turned off: tell the user Pages aren't available on that server right now and stop. Don't retry or work around it.
 
 ## Pick the source
 
