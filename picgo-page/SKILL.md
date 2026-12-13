@@ -2,7 +2,7 @@
 name: picgo-page
 description: "Turns a Markdown file or a self-contained HTML page, with its local images, video and audio, into a PicGo Cloud page: saves a draft to preview, then publishes, updates or withdraws it on request. Use when the user wants to preview, share or publish an article, guide or web page on PicGo Cloud, including an HTML page you create for them, such as \"make me a landing page and publish it\". Uses the running PicGo desktop app, or the picgo CLI when the app isn't available."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # PicGo Page
@@ -59,7 +59,7 @@ Use Markdown for articles, notes and guides. Use HTML when the page needs its ow
 
 ## What a page can contain
 
-**Markdown.** The source must be 2 MB or less. Media must end up as https links (any host); PicGo uploads local images, video and audio for you. Only the HTML tags `<img>`, `<video>` and `<audio>` render. Other HTML shows as text, and scripts never run.
+**Markdown.** The source must be at most 1 MiB on the Free plan and 2 MiB on paid plans (`PAGE_SOURCE_TOO_LARGE`). Media must end up as https links (any host); PicGo uploads local images, video and audio for you. Only the HTML tags `<img>`, `<video>` and `<audio>` render. Other HTML shows as text, and scripts never run.
 
 **HTML.** One self-contained file after inlining, at most 10 MB on the Free plan and 20 MB on paid plans (`PAGE_HTML_TOO_LARGE`). It runs in an isolated sandbox:
 
@@ -138,7 +138,7 @@ To take a page offline, confirm which page with `status`, then withdraw it: `wit
 - **`PAGE_NOT_BOUND`**: the file was never saved with this account on this route, or it moved. Find the page with `list --search <title>`, confirm it with the user, then save with `--page <id>` (app) or run `picgo cloud page bind <file> --page <id>` (CLI).
 - **Timeouts or `PAGE_OPERATION_PENDING`**: run the same `publish` or `withdraw` again; it reuses the pending request (the app remembers it until it restarts). On the CLI, use `status --forget-pending <key>` only if the user wants to drop it.
 - **`PAGE_REQUEST_FAILED`** (HTTP 502): a network error reaching PicGo Cloud. Retry once, then report.
-- **`PAGE_HTML_TOO_LARGE` / `PAGE_SOURCE_TOO_LARGE`**: ask the user for smaller versions of large media, or reference large inlined files as uploaded media instead.
+- **`PAGE_HTML_TOO_LARGE` / `PAGE_SOURCE_TOO_LARGE`**: both limits depend on the plan (see above). Ask the user for smaller versions of large media, or reference large inlined files as uploaded media instead. For Markdown over the limit, suggest splitting it into several pages; on the Free plan, a paid plan raises the limit to 2 MiB.
 - **`PAGE_CONFIRMATION_REQUIRED`** (CLI): the command needs `--yes`. Get the user's consent first.
 - **Account changes**: pages are bound per account. Probe again (app) or check `picgo cloud auth status --format json` (CLI) before saving or publishing again.
 - If uploads fail, keep the source and files for a retry, and leave the user's upload configuration as it is.
